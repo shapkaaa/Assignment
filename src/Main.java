@@ -1,43 +1,86 @@
+import java.sql.*;
+
 public class Main {
+
+    private static final String URL = "jdbc:postgresql://localhost:5432/bankdb";
+    private static final String USER = "postgres";
+    private static final String PASSWORD = "1234";
+
     public static void main(String[] args) {
 
-        Bank bank = new Bank("Kaspi Bank");
+        addCustomer("Alice");
+        addCustomer("Bob");
 
-        Customer c1 = new Customer("Alice");
-        Customer c2 = new Customer("Bob");
+        System.out.println("=== Customers ===");
+        getCustomers();
 
-        SavingsAccount a1 = new SavingsAccount("A001", 1000, 5);
-        SavingsAccount a2 = new SavingsAccount("A002", 500, 3);
-        SavingsAccount a3 = new SavingsAccount("A003", 1500, 4);
+        updateCustomer(1, "Alice Updated");
+        deleteCustomer(2);
+    }
 
-        c1.addAccount(a1);
-        c1.addAccount(a2);
-        c2.addAccount(a3);
+    // CREATE
+    static void addCustomer(String name) {
+        String sql = "INSERT INTO customers(name) VALUES (?)";
 
-        bank.addCustomer(c1);
-        bank.addCustomer(c2);
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-        System.out.println("=== Все клиенты ===");
-        for (Customer c : bank.getCustomers()) {
-            System.out.println(c.getName());
+            stmt.setString(1, name);
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+    }
 
-        System.out.println("\n=== Фильтр: баланс > 800 ===");
-        for (Customer c : bank.filterByBalance(800)) {
-            System.out.println(c.getName());
+    // READ
+    static void getCustomers() {
+        String sql = "SELECT * FROM customers";
+
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                System.out.println(
+                        rs.getInt("id") + " " +
+                                rs.getString("name")
+                );
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+    }
 
-        bank.sortByAccountsCount();
+    // UPDATE
+    static void updateCustomer(int id, String newName) {
+        String sql = "UPDATE customers SET name = ? WHERE id = ?";
 
-        System.out.println("\n=== Сортировка по количеству счетов ===");
-        for (Customer c : bank.getCustomers()) {
-            System.out.println(c.getName() + " : " + c.getAccounts().size());
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, newName);
+            stmt.setInt(2, id);
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+    }
 
-        System.out.println("\n=== Проверка toString ===");
-        System.out.println(a1);
+    // DELETE
+    static void deleteCustomer(int id) {
+        String sql = "DELETE FROM customers WHERE id = ?";
 
-        System.out.println("\n=== Проверка equals ===");
-        System.out.println(a1.equals(new SavingsAccount("A001", 0, 1)));
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 }
