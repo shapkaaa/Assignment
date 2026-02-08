@@ -1,30 +1,21 @@
 public class SavingsAccount extends BankAccount {
-
     private double interestRate;
 
     public SavingsAccount(String accountNumber, double balance, double interestRate) {
-        super(accountNumber, balance);
+        super(accountNumber, balance); // Вызов конструктора родителя (Наследование)
         this.interestRate = interestRate;
     }
 
-    public double getInterestRate() {
-        return interestRate;
-    }
-
-    public void setInterestRate(double interestRate) {
-        this.interestRate = interestRate;
-    }
-
-    public void addInterest() {
-        setBalance(getBalance() + getBalance() * interestRate / 100);
+    // Полиморфизм: переопределяем метод специально для сберегательного счета
+    @Override
+    public void processEndOfMonth() {
+        double interest = getBalance() * (interestRate / 100);
+        deposit(interest);
+        System.out.println("Начислены проценты: " + interest);
     }
 
     @Override
     public String toString() {
-        return "SavingsAccount{" +
-                "accountNumber='" + getAccountNumber() + '\'' +
-                ", balance=" + getBalance() +
-                ", interestRate=" + interestRate +
-                '}';
+        return super.toString() + " | Ставка: " + interestRate + "%";
     }
 }

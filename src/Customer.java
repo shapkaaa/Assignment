@@ -1,27 +1,40 @@
-import java.util.ArrayList;
-import java.util.List;
-
 public class Customer {
     private String name;
-    private List<BankAccount> accounts = new ArrayList<>();
+    private String accountNumber;
+    private double balance;
 
-    public Customer(String name) {
-        this.name = name;
-    }
+    // Геттеры (нужны для JSON и вывода)
+    public String getName() { return name; }
+    public String getAccounts() { return accountNumber; }
+    public double getBalance() { return balance; }
 
-    public String getName() {
-        return name;
-    }
+    // Тот самый Builder
+    public static class Builder {
+        private String name;
+        private String accountNumber;
+        private double balance;
 
-    public void setName(String name) {
-        this.name = name;
-    }
+        public Builder name(String name) { // Метод называется name
+            this.name = name;
+            return this;
+        }
 
-    public void addAccount(BankAccount account) {
-        accounts.add(account);
-    }
+        public Builder accountNumber(String accountNumber) {
+            this.accountNumber = accountNumber;
+            return this;
+        }
 
-    public List<BankAccount> getAccounts() {
-        return accounts;
+        public Builder balance(double balance) {
+            this.balance = balance;
+            return this;
+        }
+
+        public Customer build() {
+            Customer customer = new Customer();
+            customer.name = this.name;
+            customer.accountNumber = this.accountNumber;
+            customer.balance = this.balance;
+            return customer;
+        }
     }
 }

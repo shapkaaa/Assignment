@@ -1,39 +1,39 @@
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class Bank {
-    private String name;
     private List<Customer> customers = new ArrayList<>();
 
-    public Bank(String name) {
-        this.name = name;
-    }
-
     public void addCustomer(Customer customer) {
-        customers.add(customer);
+        this.customers.add(customer);
     }
 
-    public List<Customer> getCustomers() {
-        return customers;
-    }
-
-    public List<Customer> filterByBalance(double minBalance) {
-        List<Customer> result = new ArrayList<>();
-
-        for (Customer c : customers) {
-            for (BankAccount acc : c.getAccounts()) {
-                if (acc.getBalance() > minBalance) {
-                    result.add(c);
-                    break;
-                }
-            }
+    // Метод для получения JSON (то, что тебе нужно по заданию)
+    public String toJson() {
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < customers.size(); i++) {
+            Customer c = customers.get(i);
+            json.append("{")
+                    .append("\"name\":\"").append(c.getName()).append("\",")
+                    .append("\"account\":\"").append(c.getAccounts()).append("\",")
+                    .append("\"balance\":").append(c.getBalance())
+                    .append("}");
+            if (i < customers.size() - 1) json.append(",");
         }
-        return result;
+        json.append("]");
+        return json.toString();
     }
 
-    public void sortByAccountsCount() {
-        customers.sort(Comparator.comparingInt(c -> c.getAccounts().size()));
+    // Исправленный фильтр (теперь не ругается на getAccounts)
+    public List<Customer> getWealthyCustomers(double threshold) {
+        return customers.stream()
+                .filter(c -> c.getBalance() > threshold)
+                .collect(Collectors.toList());
+    }
+
+    public void sortCustomersByName() {
+        customers.sort(Comparator.comparing(Customer::getName));
     }
 }
